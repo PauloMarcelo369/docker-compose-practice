@@ -1,0 +1,36 @@
+services:
+  app:
+    build: ./app.dockerfile
+    image: app:v1
+    ports:
+      - 3000:3000
+    networks:
+      - minha-infra
+    depends_on:
+      meu-mongo-db:
+        condition: service_healthy
+  mongo-express:
+    build: ./mongo-express
+    image: meu-mongo-express:v1
+    ports:
+      - 8081:8081
+    networks:
+      - minha-infra
+    depends_on:
+      meu-mongo-db:
+        condition: service_healthy
+  meu-mongo-db:
+    build: ./mongodb.dockerfile
+    image: meu-mongodb:v1
+    ports:
+      - 27017:27017
+    networks:
+      - minha-infra
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "27017"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+networks:
+  minha-infra:
+    driver: bridge
